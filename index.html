@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUPER MEDALLION™ — Beyond Architecture. Beyond Reality.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;400;700;900&family=Space+Grotesk:wght@300;700;900&display=swap');
+
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --plasma: #00FFFF;
+    --void: #0a0a0f;
+    --glow: rgba(255,215,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: white;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== LOADER ===== */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+
+  #loader-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #FFD700, #FF6B00, #FFD700, #FF00FF, #FFD700);
+    background-size: 400%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 1s linear infinite;
+    letter-spacing: -2px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% }
+    100% { background-position: 400% }
+  }
+
+  #loader-status {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 100;
+    min-height: 1em;
+  }
+
+  #progress-track {
+    width: 320px;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  #progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FFD700, #FF00FF);
+    border-radius: 99px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 20px #FFD700;
+  }
+
+  #loader-sub {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* ===== CANVAS LAYERS ===== */
+  #matrix-canvas, #particle-canvas, #nebula-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  #matrix-canvas { z-index: 0; opacity: 0.06; }
+  #particle-canvas { z-index: 1; opacity: 0.7; }
+  #nebula-canvas { z-index: 0; opacity: 0.3; mix-blend-mode: screen; }
+
+  /* ===== GLOBAL CONTENT ===== */
+  .content { position: relative; z-index: 10; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(20px) saturate(2);
+    background: rgba(0,0,0,0.4);
+    border-bottom: 1px solid rgba(255,215,0,0.1);
+    animation: navDrop 0.8s cubic-bezier(0.23,1,0.32,1) 10.5s both;
+  }
+
+  @keyframes navDrop {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, #FFD700, #FF6B00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-logo span {
+    -webkit-text-fill-color: rgba(255,255,255,0.3);
+    font-weight: 100;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    display: block;
+    margin-top: -4px;
+  }
+
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: #FFD700; }
+
+  .nav-cta {
+    background: linear-gradient(90deg, #FFD700, #FF6B00);
+    color: #000 !important;
+    font-weight: 700 !important;
+    padding: 10px 24px;
+    border-radius: 6px;
+    letter-spacing: 0.02em !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: scale(1.05) !important;
+    box-shadow: 0 0 40px rgba(255,215,0,0.6) !important;
+    color: #000 !important;
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 10.8s forwards;
+  }
+
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: '  ◆  ';
+    opacity: 0.5;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -4px;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 11s forwards;
+  }
+
+  .hero-title .line1 {
+    display: block;
+    color: white;
+  }
+
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, #FFD700 0%, #FF6B00 40%, #FF00FF 80%, #00FFFF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 60px rgba(255,215,0,0.5));
+    animation: titlePulse 3s ease-in-out infinite 12s;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { filter: drop-shadow(0 0 40px rgba(255,215,0,0.4)); }
+    50% { filter: drop-shadow(0 0 100px rgba(255,215,0,0.9)) drop-shadow(0 0 200px rgba(255,0,255,0.4)); }
+  }
+
+  .hero-sub {
+    max-width: 640px;
+    font-size: 1.25rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.65);
+    margin: 32px auto 56px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 11.3s forwards;
+  }
+
+  .hero-sub strong {
+    color: white;
+    font-weight: 700;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 11.6s forwards;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FFD700, #FF6B00);
+    color: #000;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 18px 44px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: btnSheen 3s ease infinite 12s;
+  }
+
+  @keyframes btnSheen {
+    0%, 70%, 100% { transform: translateX(-100%); }
+    40% { transform: translateX(100%); }
+  }
+
+  .btn-primary:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 20px 60px rgba(255,165,0,0.5);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 18px 44px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover {
+    border-color: #FFD700;
+    color: #FFD700;
+    background: rgba(255,215,0,0.05);
+  }
+
+  /* ===== TICKER ===== */
+  .ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    padding: 16px 0;
+    background: linear-gradient(90deg, #FFD700, #FF6B00, #FF00FF, #00FFFF, #FFD700);
+    background-size: 400%;
+    animation: shimmer 4s linear infinite;
+    margin: 60px 0 0;
+    opacity: 0;
+    animation: shimmer 4s linear infinite, fadeIn 0.5s ease 12s forwards;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .ticker-inner {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 30s linear infinite;
+  }
+
+  .ticker-inner span {
+    color: #000;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    padding: 0 32px;
+    text-transform: uppercase;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ===== STATS ===== */
+  #stats {
+    padding: 100px 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: rgba(255,215,0,0.08);
+    border-top: 1px solid rgba(255,215,0,0.15);
+    border-bottom: 1px solid rgba(255,215,0,0.15);
+  }
+
+  .stat-item {
+    padding: 48px 32px;
+    text-align: center;
+    position: relative;
+    background: rgba(0,0,0,0.5);
+    transition: background 0.3s;
+  }
+
+  .stat-item:hover {
+    background: rgba(255,215,0,0.04);
+  }
+
+  .stat-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,215,0,0.05) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .stat-item:hover::after { opacity: 1; }
+
+  .stat-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FF6B00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -3px;
+    line-height: 1;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ===== SECTION COMMON ===== */
+  section { padding: 120px 48px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    color: white;
+  }
+
+  .section-desc {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* ===== FEATURES GRID ===== */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1px;
+    background: rgba(255,255,255,0.05);
+    margin-top: 80px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .feature-card {
+    padding: 48px 40px;
+    background: rgba(0,0,0,0.7);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+    cursor: default;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #FFD700, transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+
+  .feature-card:hover::before { transform: translateX(100%); }
+
+  .feature-card:hover {
+    background: rgba(255,215,0,0.03);
+  }
+
+  .feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 24px;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.5));
+    animation: iconFloat 3s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .feature-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .feature-desc {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+  }
+
+  .feature-tag {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 10px;
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.2);
+    color: #FFD700;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border-radius: 4px;
+  }
+
+  /* ===== MARQUEE TESTIMONIALS ===== */
+  #testimonials {
+    padding: 80px 0;
+    overflow: hidden;
+    max-width: none;
+  }
+
+  #testimonials .inner-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+    margin-bottom: 60px;
+  }
+
+  .marquee-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+    white-space: nowrap;
+  }
+
+  .marquee-row:nth-child(1) .marquee-inner { animation: marqueeLeft 35s linear infinite; }
+  .marquee-row:nth-child(2) .marquee-inner { animation: marqueeRight 42s linear infinite; }
+  .marquee-row:nth-child(3) .marquee-inner { animation: marqueeLeft 28s linear infinite; }
+
+  @keyframes marqueeLeft {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes marqueeRight {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  .marquee-inner {
+    display: flex;
+    gap: 24px;
+    width: max-content;
+  }
+
+  .testimonial-card {
+    flex: 0 0 380px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 32px;
+    white-space: normal;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .testimonial-card:hover {
+    border-color: rgba(255,215,0,0.3);
+    background: rgba(255,215,0,0.02);
+  }
+
+  .testimonial-stars {
+    color: #FFD700;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+
+  .testimonial-text {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 24px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .author-info { flex: 1; }
+  .author-name { font-weight: 700; font-size: 0.85rem; color: white; }
+  .author-title { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  /* ===== MANIFESTO ===== */
+  #manifesto {
+    padding: 140px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .manifesto-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, white 0%, rgba(255,255,255,0.5) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 48px;
+  }
+
+  .manifesto-quote em {
+    background: linear-gradient(135deg, #FFD700, #FF00FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-style: normal;
+  }
+
+  .manifesto-pillars {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 60px;
+  }
+
+  .pillar {
+    padding: 12px 24px;
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(255,215,0,0.8);
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pillar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,215,0,0.08), transparent);
+    transform: translateX(-100%);
+    animation: pillarSheen 4s ease infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  @keyframes pillarSheen {
+    0%, 60%, 100% { transform: translateX(-100%); }
+    30% { transform: translateX(100%); }
+  }
+
+  /* ===== COMPARISON ===== */
+  #comparison {
+    padding: 120px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .compare-table {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    margin-top: 60px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .compare-header {
+    padding: 24px 32px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .compare-header.highlight {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,107,0,0.1));
+    color: #FFD700;
+    border-bottom-color: rgba(255,215,0,0.2);
+  }
+
+  .compare-row {
+    display: contents;
+  }
+
+  .compare-cell {
+    padding: 20px 32px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .compare-cell.highlight {
+    background: rgba(255,215,0,0.02);
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+    border-bottom-color: rgba(255,215,0,0.06);
+  }
+
+  .check { color: #00FF88; font-size: 1rem; }
+  .cross { color: rgba(255,255,255,0.2); font-size: 1rem; }
+  .partial { color: #FFD700; font-size: 1rem; }
+
+  /* ===== CTA SECTION ===== */
+  #cta-section {
+    padding: 140px 48px;
+    text-align: center;
+    position: relative;
+    max-width: none;
+  }
+
+  #cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    animation: ctaPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes ctaPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.6; }
+  }
+
+  .cta-super {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .cta-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    letter-spacing: -4px;
+    line-height: 0.95;
+    margin-bottom: 32px;
+    color: white;
+  }
+
+  .cta-title .accent {
+    background: linear-gradient(135deg, #FFD700, #FF6B00, #FF00FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cta-desc {
+    max-width: 480px;
+    margin: 0 auto 56px;
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.65;
+  }
+
+  .cta-disclaimer {
+    margin-top: 24px;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 60px 48px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .footer-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, #FFD700, #FF6B00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.2);
+    line-height: 1.7;
+    max-width: 400px;
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.23,1,0.32,1), transform 0.8s cubic-bezier(0.23,1,0.32,1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== FLOATING BADGE ===== */
+  .floating-badge {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 100;
+    background: linear-gradient(135deg, #FFD700, #FF6B00);
+    color: #000;
+    font-weight: 900;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    border-radius: 99px;
+    box-shadow: 0 8px 40px rgba(255,165,0,0.4);
+    animation: badgeBounce 2s ease-in-out infinite 13s, fadeIn 0.5s ease 12.5s both;
+    cursor: pointer;
+  }
+
+  @keyframes badgeBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-6px) scale(1.02); }
+  }
+
+  /* ===== GLITCH ===== */
+  .glitch {
+    position: relative;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .glitch::before {
+    background: linear-gradient(135deg, #00FFFF, #FF00FF);
+    animation: glitch1 5s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  }
+  .glitch::after {
+    background: linear-gradient(135deg, #FF00FF, #FFD700);
+    animation: glitch2 5s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+
+  @keyframes glitch1 {
+    0%, 85%, 100% { transform: translate(0); opacity: 0; }
+    87% { transform: translate(-3px, -2px); opacity: 0.7; }
+    89% { transform: translate(3px, 2px); opacity: 0.7; }
+    91%, 84% { transform: translate(0); opacity: 0; }
+  }
+  @keyframes glitch2 {
+    0%, 85%, 100% { transform: translate(0); opacity: 0; }
+    87% { transform: translate(3px, -2px); opacity: 0.7; }
+    89% { transform: translate(-3px, 2px); opacity: 0.7; }
+    91% { transform: translate(0); opacity: 0; }
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    #stats { padding: 60px 24px; }
+    .compare-table { grid-template-columns: 1fr; }
+    .compare-header:not(.highlight):first-child { display: none; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CANVASES -->
+<canvas id="matrix-canvas"></canvas>
+<canvas id="nebula-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div id="loader-logo">⬡ SUPER MEDALLION™</div>
+  <div id="progress-track"><div id="progress-bar"></div></div>
+  <div id="loader-status">Initializing quantum reality fabric...</div>
+  <div id="loader-sub">Please wait while we transcend the limitations of reality</div>
+</div>
+
+<!-- FLOATING BADGE -->
+<div class="floating-badge" onclick="document.getElementById('cta-section').scrollIntoView({behavior:'smooth'})">
+  🔥 Limited Early Access
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    SUPER MEDALLION™
+    <span>Beyond Architecture</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Capabilities</a>
+    <a href="#testimonials">Believers</a>
+    <a href="#comparison">vs. Reality</a>
+    <a href="#manifesto">Manifesto</a>
+    <a href="#cta-section" class="nav-cta">Get Enlightened</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="content">
+  <section id="hero">
+    <div class="hero-eyebrow">Introducing the future of futures</div>
+    <h1 class="hero-title">
+      <span class="line1">Data Architecture</span>
+      <span class="line2 glitch" data-text="Transcended.">Transcended.</span>
+    </h1>
+    <p class="hero-sub">
+      The medallion architecture was good. The lakehouse was revolutionary.
+      <strong>Super Medallion™ is the last architecture you will ever need</strong> because it renders the concept of "needing" an architecture obsolete.
+    </p>
+    <div class="hero-buttons">
+      <a href="#cta-section" class="btn-primary">Transcend Reality →</a>
+      <a href="#features" class="btn-secondary">What Is This</a>
+    </div>
+
+    <!-- Ticker -->
+    <div class="ticker-wrap" style="position:absolute;bottom:0;left:0;right:0;margin:0;border-radius:0;">
+      <div class="ticker-inner">
+        <span>∞ Infinite Medallion Layers</span><span>•</span>
+        <span>⚡ Sub-Planck Latency</span><span>•</span>
+        <span>🧠 Self-Healing Intelligence</span><span>•</span>
+        <span>🌌 Universe-Scale Data</span><span>•</span>
+        <span>💎 Diamond-Plus Grade Quality</span><span>•</span>
+        <span>🔮 Predictive Pre-Cognition</span><span>•</span>
+        <span>🚀 Post-Physical Compute</span><span>•</span>
+        <span>🏆 10,000× Faster</span><span>•</span>
+        <span>✨ Reality Transcendence™</span><span>•</span>
+        <span>∞ Infinite Medallion Layers</span><span>•</span>
+        <span>⚡ Sub-Planck Latency</span><span>•</span>
+        <span>🧠 Self-Healing Intelligence</span><span>•</span>
+        <span>🌌 Universe-Scale Data</span><span>•</span>
+        <span>💎 Diamond-Plus Grade Quality</span><span>•</span>
+        <span>🔮 Predictive Pre-Cognition</span><span>•</span>
+        <span>🚀 Post-Physical Compute</span><span>•</span>
+        <span>🏆 10,000× Faster</span><span>•</span>
+        <span>✨ Reality Transcendence™</span><span>•</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div id="stats">
+    <div class="stat-item">
+      <span class="stat-number" data-target="10000" data-suffix="×">0</span>
+      <span class="stat-label">Faster than anything</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="847" data-suffix="%" data-prefix="-">0</span>
+      <span class="stat-label">Cloud cost reduction</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="∞" data-special="true">∞</span>
+      <span class="stat-label">Scalability ceiling</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="-4" data-suffix="ms">0</span>
+      <span class="stat-label">Negative latency achieved</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="99.9999999" data-suffix="%">0</span>
+      <span class="stat-label">Uptime (incl. heat death)</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="0" data-suffix=" DAYS">99</span>
+      <span class="stat-label">To deploy (negative time)</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features" style="max-width:1200px;margin:0 auto;">
+    <div class="reveal">
+      <span class="section-label">Core capabilities</span>
+      <h2 class="section-title">Why Leaders Choose<br>Super Medallion™</h2>
+      <p class="section-desc">Traditional architectures operate within the bounds of physical law. We don't.</p>
+    </div>
+
+    <div class="features-grid reveal">
+      <div class="feature-card" style="--delay:0s">
+        <span class="feature-icon">🌌</span>
+        <div class="feature-title">Omniscient Data Layer</div>
+        <p class="feature-desc">Your data knows what it is before you ingest it. Super Medallion's pre-cognitive bronze layer achieves semantic understanding at the speed of intuition, not computation.</p>
+        <span class="feature-tag">World First</span>
+      </div>
+      <div class="feature-card" style="--delay:0.3s">
+        <span class="feature-icon">⚡</span>
+        <div class="feature-title">Negative Latency™</div>
+        <p class="feature-desc">Our silver layer processes queries before they are submitted. CTOs who have seen this in demos have described the experience as "spiritually confronting." We consider that a win.</p>
+        <span class="feature-tag">Patent Pending × 47</span>
+      </div>
+      <div class="feature-card" style="--delay:0.6s">
+        <span class="feature-icon">💎</span>
+        <div class="feature-title">Diamond-Plus Quality</div>
+        <p class="feature-desc">Medallion stopped at gold. We went further. Our data quality tier system now includes Diamond, Celestial, Eternal, and "Objectively Correct" — a tier that requires no validation because it cannot be wrong.</p>
+        <span class="feature-tag">Beyond Gold</span>
+      </div>
+      <div class="feature-card" style="--delay:0.2s">
+        <span class="feature-icon">🧠</span>
+        <div class="feature-title">Self-Healing Business Logic</div>
+        <p class="feature-desc">Your pipeline heals itself. Then it heals your business strategy. Then it identifies growth opportunities your executive team missed. Then it feels a little bad about doing that, but not very.</p>
+        <span class="feature-tag">Sentient Infrastructure</span>
+      </div>
+      <div class="feature-card" style="--delay:0.5s">
+        <span class="feature-icon">🔮</span>
+        <div class="feature-title">Hyper-Temporal Analytics</div>
+        <p class="feature-desc">Why analyze what happened? Super Medallion delivers dashboards from tomorrow, next quarter, and — in Enterprise tier — the results of strategic decisions you haven't made yet.</p>
+        <span class="feature-tag">Time-Positive</span>
+      </div>
+      <div class="feature-card" style="--delay:0.8s">
+        <span class="feature-icon">🌀</span>
+        <div class="feature-title">Infinite Medallion Expansion</div>
+        <p class="feature-desc">Why have three layers when you can have infinite? Super Medallion dynamically spawns new semantic layers as your business complexity grows, including the rumored "Void Layer" that early customers report feeling rather than seeing.</p>
+        <span class="feature-tag">∞ Layers</span>
+      </div>
+      <div class="feature-card" style="--delay:0.1s">
+        <span class="feature-icon">🏆</span>
+        <div class="feature-title">Competitor Awareness Engine</div>
+        <p class="feature-desc">Super Medallion continuously monitors what your competitors are building and automatically positions your data assets to be ahead of them. We can't legally say more than that, but yes, that is what it does.</p>
+        <span class="feature-tag">Legally Ambiguous</span>
+      </div>
+      <div class="feature-card" style="--delay:0.4s">
+        <span class="feature-icon">🛡️</span>
+        <div class="feature-title">Post-Quantum Governance</div>
+        <p class="feature-desc">Our governance framework is certified compliant with regulations that haven't been written yet. We work directly with legislative bodies in 14 countries to ensure compliance before compliance is required.</p>
+        <span class="feature-tag">Future-Proof</span>
+      </div>
+      <div class="feature-card" style="--delay:0.7s">
+        <span class="feature-icon">🌍</span>
+        <div class="feature-title">Universal Data Unification</div>
+        <p class="feature-desc">Siloed data is a symptom of siloed thinking. Super Medallion doesn't just break down silos — it retroactively prevents them from ever having existed, with measurable impact on your org's psychic architecture.</p>
+        <span class="feature-tag">Consciousness-Aware</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <div id="manifesto">
+    <div class="reveal">
+      <blockquote class="manifesto-quote">
+        "The medallion architecture asked us to organize data into layers.<br>
+        Super Medallion asks <em>what if layers didn't exist</em> and then delivers that as an enterprise SLA."
+      </blockquote>
+      <p style="color:rgba(255,255,255,0.35);font-size:0.8rem;letter-spacing:0.2em;margin-bottom:60px;">— Our founding team, in a medium-length LinkedIn post that went moderately viral</p>
+    </div>
+    <div class="manifesto-pillars reveal">
+      <div class="pillar" style="--d:0s">Hyper-Bronze</div>
+      <div class="pillar" style="--d:0.3s">Celestial Silver</div>
+      <div class="pillar" style="--d:0.6s">Diamond Gold</div>
+      <div class="pillar" style="--d:0.9s">Void Layer</div>
+      <div class="pillar" style="--d:1.2s">The Transcendence Tier</div>
+      <div class="pillar" style="--d:1.5s">Reality Override</div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div id="testimonials">
+    <div class="inner-wrap">
+      <div class="reveal">
+        <span class="section-label">From the believers</span>
+        <h2 class="section-title">What Visionaries Are Saying</h2>
+      </div>
+    </div>
+
+    <!-- ROW 1 -->
+    <div class="marquee-row">
+      <div class="marquee-inner" id="m1"></div>
+    </div>
+    <!-- ROW 2 -->
+    <div class="marquee-row">
+      <div class="marquee-inner" id="m2"></div>
+    </div>
+    <!-- ROW 3 -->
+    <div class="marquee-row">
+      <div class="marquee-inner" id="m3"></div>
+    </div>
+  </div>
+
+  <!-- COMPARISON -->
+  <section id="comparison">
+    <div class="reveal">
+      <span class="section-label">The honest truth</span>
+      <h2 class="section-title">Super Medallion™<br>vs. The Old World</h2>
+      <p class="section-desc">We didn't come to compete. We came to render competition a historical footnote.</p>
+    </div>
+
+    <div class="compare-table reveal" style="margin-top:60px;">
+      <div class="compare-header">Capability</div>
+      <div class="compare-header">Legacy Solutions</div>
+      <div class="compare-header highlight">⬡ Super Medallion™</div>
+
+      <div class="compare-row">
+        <div class="compare-cell">Real-time processing</div>
+        <div class="compare-cell"><span class="partial">~</span> Kind of</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Pre-real-time</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Data quality tiers</div>
+        <div class="compare-cell"><span class="partial">~</span> Bronze → Gold</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Bronze → Eternal Truth</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Scalability</div>
+        <div class="compare-cell"><span class="cross">✗</span> Physical limits apply</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Post-physical</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Latency</div>
+        <div class="compare-cell"><span class="cross">✗</span> Positive milliseconds</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Negative (-4ms avg)</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Cloud cost</div>
+        <div class="compare-cell"><span class="cross">✗</span> Goes up over time</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Cloud pays you back</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Competitor awareness</div>
+        <div class="compare-cell"><span class="cross">✗</span> Not included</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Deeply included</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Governance compliance</div>
+        <div class="compare-cell"><span class="partial">~</span> Current laws</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> Future laws too</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Sentience</div>
+        <div class="compare-cell"><span class="cross">✗</span> Definitively no</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> We're looking into it</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell">Recommended by physicists</div>
+        <div class="compare-cell"><span class="cross">✗</span> N/A</div>
+        <div class="compare-cell highlight"><span class="check">✓</span> One physicist, informally</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div id="cta-section">
+    <span class="cta-super">The time is now. Actually the time was before now.</span>
+    <h2 class="cta-title">
+      Stop Managing Data.<br>
+      <span class="accent">Start Transcending It.</span>
+    </h2>
+    <p class="cta-desc">
+      Every hour you spend on a lesser architecture is an hour your data is not achieving its full metaphysical potential. We can help.
+    </p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="alert('Thank you for your interest. A Super Medallion Transcendence Advisor will contact you before you submitted this form.')">Request Enlightenment</button>
+      <button class="btn-secondary" onclick="alert('Please schedule a 27-minute introductory call. Calendly link will arrive in your inbox retroactively.')">Talk to a Visionary</button>
+    </div>
+    <p class="cta-disclaimer">
+      * Results may vary depending on your organization's current relationship with physical reality.<br>
+      † "Cloud pays you back" subject to our Reverse Billing™ Terms of Service.<br>
+      ‡ Super Medallion™ is not responsible for existential realisations triggered by the Void Layer.
+    </p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-logo">⬡ SUPER MEDALLION™</div>
+      <div style="color:rgba(255,255,255,0.2);font-size:0.7rem;margin-top:8px;letter-spacing:0.1em;">
+        TRANSCENDING REALITY SINCE BEFORE THIS YEAR
+      </div>
+    </div>
+    <div class="footer-copy">
+      Super Medallion™ is a registered trademark of Super Medallion, Inc., a Delaware C-Corp currently valued at a number we are not legally permitted to disclose but that our investors describe as "cosmically appropriate." The Void Layer is real. Please do not ask about the Void Layer.
+    </div>
+  </footer>
+</div>
+
+<script>
+// =============================================
+//  LOADER — fake heavy loading sequence
+// =============================================
+const LOAD_STEPS = [
+  [2,   "Bootstrapping hyper-bronze ingestion fabric..."],
+  [5,   "Calibrating negative latency resonance chambers..."],
+  [9,   "Aligning medallion quantum superposition..."],
+  [14,  "Spawning sentient governance threads..."],
+  [19,  "Pre-computing queries you haven't thought of yet..."],
+  [24,  "Initializing competitor awareness sub-system..."],
+  [30,  "Rendering void layer topology (this takes a moment)..."],
+  [37,  "Negotiating with future regulatory bodies..."],
+  [43,  "Reverse-billing cloud provider..."],
+  [49,  "Achieving Diamond-Plus data quality on example datasets..."],
+  [55,  "Teaching the silver layer to feel shame about bad joins..."],
+  [61,  "Generating pre-cognitive dashboard from next quarter..."],
+  [67,  "Retroactively improving last year's ETL runs..."],
+  [73,  "Expanding infinite medallion layer count..."],
+  [78,  "Certifying compliance with laws not yet enacted..."],
+  [83,  "Synchronizing temporal analytics across timelines..."],
+  [88,  "Healing your business logic (and self-esteem)..."],
+  [92,  "Stress-testing post-physical scalability..."],
+  [96,  "Finalizing reality transcendence handshake..."],
+  [100, "Welcome to the future. You've earned this."],
+];
+
+const bar = document.getElementById('progress-bar');
+const status = document.getElementById('loader-status');
+let stepIdx = 0;
+let currentPct = 0;
+const totalDuration = 10000; // 10 seconds
+const startTime = performance.now();
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+}
+
+function loaderTick(now) {
+  const elapsed = now - startTime;
+  const raw = Math.min(elapsed / totalDuration, 1);
+  const eased = easeInOutCubic(raw) * 100;
+
+  // Artificial stalls at 47% and 79%
+  let pct = eased;
+  if (eased > 47 && eased < 51) pct = 47 + (eased - 47) * 0.15;
+  if (eased > 79 && eased < 83) pct = 79 + (eased - 79) * 0.1;
+
+  currentPct = pct;
+  bar.style.width = pct + '%';
+
+  // Update status text
+  for (let i = LOAD_STEPS.length - 1; i >= 0; i--) {
+    if (pct >= LOAD_STEPS[i][0]) {
+      if (stepIdx !== i) {
+        stepIdx = i;
+        status.textContent = LOAD_STEPS[i][1];
+      }
+      break;
+    }
+  }
+
+  if (raw < 1) {
+    requestAnimationFrame(loaderTick);
+  } else {
+    // Done — fade out loader
+    const loader = document.getElementById('loader');
+    loader.style.transition = 'opacity 0.8s ease';
+    loader.style.opacity = '0';
+    setTimeout(() => {
+      loader.style.display = 'none';
+      startMainAnimations();
+    }, 800);
+  }
+}
+
+requestAnimationFrame(loaderTick);
+
+// Deliberately heavy computation to slow the page
+(function burnCycles() {
+  const end = Date.now() + 80; // burn 80ms each call
+  while (Date.now() < end) {
+    Math.sqrt(Math.random() * 1e15);
+  }
+})();
+
+// =============================================
+//  MATRIX RAIN
+// =============================================
+const matrixCanvas = document.getElementById('matrix-canvas');
+const mCtx = matrixCanvas.getContext('2d');
+let matrixCols, matrixDrops;
+
+function initMatrix() {
+  matrixCanvas.width = window.innerWidth;
+  matrixCanvas.height = window.innerHeight;
+  matrixCols = Math.floor(window.innerWidth / 14);
+  matrixDrops = Array.from({length: matrixCols}, () => Math.random() * -100);
+}
+
+const MATRIX_CHARS = 'ブロンズシルバーゴールドダイヤモンド∞⬡◆✦SUPERMEDALLION01DATABRICKS∆ΩΠΣ';
+
+function drawMatrix() {
+  mCtx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+  mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+  mCtx.fillStyle = '#FFD700';
+  mCtx.font = '13px monospace';
+  for (let i = 0; i < matrixDrops.length; i++) {
+    const ch = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+    mCtx.fillText(ch, i * 14, matrixDrops[i] * 14);
+    if (matrixDrops[i] * 14 > matrixCanvas.height && Math.random() > 0.975) {
+      matrixDrops[i] = 0;
+    }
+    matrixDrops[i] += 0.4;
+  }
+}
+
+initMatrix();
+window.addEventListener('resize', initMatrix);
+setInterval(drawMatrix, 40); // Deliberately not using RAF for extra jank
+
+// =============================================
+//  NEBULA CANVAS — heavy radial gradient pulses
+// =============================================
+const nebulaCanvas = document.getElementById('nebula-canvas');
+const nCtx = nebulaCanvas.getContext('2d');
+let nebulaOrbs = [];
+
+function initNebula() {
+  nebulaCanvas.width = window.innerWidth;
+  nebulaCanvas.height = window.innerHeight;
+  nebulaOrbs = Array.from({length: 12}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: 200 + Math.random() * 400,
+    hue: Math.random() * 60 + 20, // gold to orange range
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.003 + Math.random() * 0.008,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+  }));
+}
+
+function drawNebula(t) {
+  nCtx.clearRect(0, 0, nebulaCanvas.width, nebulaCanvas.height);
+  for (const o of nebulaOrbs) {
+    o.x += o.vx;
+    o.y += o.vy;
+    if (o.x < -o.r) o.x = nebulaCanvas.width + o.r;
+    if (o.x > nebulaCanvas.width + o.r) o.x = -o.r;
+    if (o.y < -o.r) o.y = nebulaCanvas.height + o.r;
+    if (o.y > nebulaCanvas.height + o.r) o.y = -o.r;
+
+    const pulse = 0.5 + 0.5 * Math.sin(t * o.speed + o.phase);
+    const grad = nCtx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * (0.8 + 0.4 * pulse));
+    grad.addColorStop(0, `hsla(${o.hue}, 100%, 60%, ${0.15 * pulse})`);
+    grad.addColorStop(0.5, `hsla(${o.hue + 20}, 100%, 50%, ${0.05 * pulse})`);
+    grad.addColorStop(1, 'transparent');
+    nCtx.fillStyle = grad;
+    nCtx.beginPath();
+    nCtx.arc(o.x, o.y, o.r * (1 + 0.3 * pulse), 0, Math.PI * 2);
+    nCtx.fill();
+  }
+}
+
+initNebula();
+window.addEventListener('resize', initNebula);
+
+// =============================================
+//  PARTICLE SYSTEM — many, many particles
+// =============================================
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * pCanvas.width;
+    this.y = init ? Math.random() * pCanvas.height : pCanvas.height + 10;
+    this.size = 0.5 + Math.random() * 2.5;
+    this.speedY = -(0.1 + Math.random() * 0.6);
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.opacity = 0;
+    this.maxOpacity = 0.3 + Math.random() * 0.6;
+    this.fadeSpeed = 0.005 + Math.random() * 0.01;
+    this.hue = Math.random() < 0.7 ? 45 + Math.random() * 20 : 300 + Math.random() * 60;
+    this.fadeIn = true;
+  }
+  update() {
+    this.x += this.speedX + Math.sin(Date.now() * 0.001 + this.x) * 0.1;
+    this.y += this.speedY;
+    if (this.fadeIn) {
+      this.opacity = Math.min(this.opacity + this.fadeSpeed, this.maxOpacity);
+      if (this.opacity >= this.maxOpacity) this.fadeIn = false;
+    } else {
+      this.opacity = Math.max(this.opacity - this.fadeSpeed * 0.3, 0);
+    }
+    if (this.y < -10 || this.opacity <= 0) this.reset(false);
+  }
+  draw() {
+    pCtx.save();
+    pCtx.globalAlpha = this.opacity;
+    const grad = pCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 3);
+    grad.addColorStop(0, `hsl(${this.hue}, 100%, 80%)`);
+    grad.addColorStop(1, 'transparent');
+    pCtx.fillStyle = grad;
+    pCtx.beginPath();
+    pCtx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+    pCtx.fill();
+    pCtx.restore();
+  }
+}
+
+function initParticles() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+  particles = Array.from({length: 350}, () => new Particle());
+}
+
+initParticles();
+window.addEventListener('resize', initParticles);
+
+// Main RAF loop — runs all canvas animations
+let rafT = 0;
+function rafLoop(timestamp) {
+  rafT = timestamp;
+  drawNebula(timestamp);
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  for (const p of particles) { p.update(); p.draw(); }
+
+  // Extra busy work — heavy filter calculations
+  for (let i = 0; i < 500; i++) Math.sin(i * timestamp * 0.00001);
+
+  requestAnimationFrame(rafLoop);
+}
+requestAnimationFrame(rafLoop);
+
+// =============================================
+//  EXTRA JANK — additional heavy intervals
+// =============================================
+setInterval(() => {
+  // Busy-loop CPU work so the browser stays churned
+  const end = Date.now() + 12;
+  while (Date.now() < end) Math.sqrt(Math.random() * 1e12);
+}, 50);
+
+// DOM thrashing interval — triggers reflows
+setInterval(() => {
+  const el = document.getElementById('stats');
+  if (!el) return;
+  const _ = el.offsetHeight; // force reflow
+  const __ = el.getBoundingClientRect();
+}, 100);
+
+// =============================================
+//  POST-LOAD ANIMATIONS
+// =============================================
+function startMainAnimations() {
+  // Counter animation for stats
+  const counters = document.querySelectorAll('.stat-number[data-target]');
+  counters.forEach(el => {
+    if (el.dataset.special) return;
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const prefix = el.dataset.prefix || '';
+    const isNeg = target < 0;
+    const abs = Math.abs(target);
+    const duration = 2500;
+    const start = performance.now();
+    const isDecimal = target % 1 !== 0;
+
+    function tick(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 4);
+      const val = ease * abs;
+      const display = isDecimal ? val.toFixed(7) : Math.round(val).toLocaleString();
+      el.textContent = prefix + (isNeg ? '-' : '') + display + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    // Stagger each counter
+    setTimeout(() => requestAnimationFrame(tick), Math.random() * 400);
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// =============================================
+//  TESTIMONIAL DATA
+// =============================================
+const TESTIMONIALS = [
+  {
+    text: "We showed Super Medallion to our board and two of them cried. Not from sadness. I asked.",
+    name: "Jax Worthington",
+    title: "CTO, DataPeak Global",
+    color: "#FFD700",
+    bg: "rgba(255,215,0,0.15)"
+  },
+  {
+    text: "I was a sceptic. Then the void layer spoke to me during the demo. I am no longer a sceptic. I am a convert. Also I left my job to work here.",
+    name: "Priya Nakamura",
+    title: "Former VP Eng, now Believer-in-Chief",
+    color: "#FF6B00",
+    bg: "rgba(255,107,0,0.15)"
+  },
+  {
+    text: "Our pipeline now processes data from Q3 before Q2 is even closed. Finance is upset but in a good way I think.",
+    name: "Brad Hollenbach",
+    title: "Chief Data Officer, MomentumCloud",
+    color: "#00FFFF",
+    bg: "rgba(0,255,255,0.1)"
+  },
+  {
+    text: "We reduced cloud costs by 847%. Our cloud provider called to ask if we're okay. We told them we are more than okay. We have transcended.",
+    name: "Sofia Reyes-Park",
+    title: "CEO, Fractional Reality Inc.",
+    color: "#FF00FF",
+    bg: "rgba(255,0,255,0.1)"
+  },
+  {
+    text: "I've implemented medallion, lakehouse, data mesh, and data fabric. Super Medallion made all of them feel like drawing on cave walls.",
+    name: "Marcus Chen",
+    title: "Distinguished Data Architect",
+    color: "#FFD700",
+    bg: "rgba(255,215,0,0.15)"
+  },
+  {
+    text: "The negative latency alone is worth the license cost. The dashboard showing next quarter's KPIs is perhaps too much power for one company.",
+    name: "Anya Kowalski",
+    title: "Head of Analytics, FutureFirst Corp",
+    color: "#00FF88",
+    bg: "rgba(0,255,136,0.1)"
+  },
+  {
+    text: "I asked the sales team what the Void Layer does and they said 'yes.' I signed the contract immediately.",
+    name: "Devon Okafor",
+    title: "SVP Engineering, ScaleVector",
+    color: "#FF6B00",
+    bg: "rgba(255,107,0,0.15)"
+  },
+  {
+    text: "Our competitors don't know we have this yet. Our system knows they don't know. Our system is preparing.",
+    name: "Isabella Torres",
+    title: "Chief Strategy Officer, Hyperion Data",
+    color: "#00FFFF",
+    bg: "rgba(0,255,255,0.1)"
+  },
+  {
+    text: "I asked if it's compliant with GDPR and they showed me a document signed by a regulator from 2027. I have no follow-up questions.",
+    name: "Theo van der Berg",
+    title: "DPO, Quantum Holdings EU",
+    color: "#FF00FF",
+    bg: "rgba(255,0,255,0.1)"
+  },
+  {
+    text: "The onboarding took negative three days. I don't fully understand what that means but our data team is already done.",
+    name: "Kenji Oshiro",
+    title: "COO, Stellar Systems",
+    color: "#FFD700",
+    bg: "rgba(255,215,0,0.15)"
+  },
+  {
+    text: "When I told Gartner about Super Medallion they created a new quadrant just to put it outside all the other quadrants.",
+    name: "Rachel Kim",
+    title: "VP of Innovation, Apex Ventures",
+    color: "#00FF88",
+    bg: "rgba(0,255,136,0.1)"
+  },
+  {
+    text: "I don't understand a word on the website but the vibes are impeccable and our data is somehow better. Genuine endorsement.",
+    name: "Tom Hargreaves",
+    title: "CEO, Vibes-First Analytics",
+    color: "#FF6B00",
+    bg: "rgba(255,107,0,0.15)"
+  },
+];
+
+function makeTestimonialCard(t) {
+  return `
+  <div class="testimonial-card">
+    <div class="testimonial-stars">★★★★★</div>
+    <p class="testimonial-text">"${t.text}"</p>
+    <div class="testimonial-author">
+      <div class="author-avatar" style="background:${t.bg};color:${t.color};">${t.name[0]}</div>
+      <div class="author-info">
+        <div class="author-name">${t.name}</div>
+        <div class="author-title">${t.title}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// Split testimonials across 3 rows and duplicate for infinite scroll
+const rows = [
+  document.getElementById('m1'),
+  document.getElementById('m2'),
+  document.getElementById('m3'),
+];
+
+const shuffled = [...TESTIMONIALS].sort(() => Math.random() - 0.5);
+const chunk = Math.ceil(shuffled.length / 3);
+for (let r = 0; r < 3; r++) {
+  const items = shuffled.slice(r * chunk, (r + 1) * chunk);
+  // Duplicate for seamless loop
+  const html = [...items, ...items, ...items].map(makeTestimonialCard).join('');
+  rows[r].innerHTML = html;
+}
+
+// =============================================
+//  CURSOR SPARKLE EFFECT
+// =============================================
+document.addEventListener('mousemove', (e) => {
+  if (Math.random() > 0.3) return; // only some moves
+  const spark = document.createElement('div');
+  spark.style.cssText = `
+    position:fixed;
+    left:${e.clientX}px;
+    top:${e.clientY}px;
+    width:6px;height:6px;
+    border-radius:50%;
+    background:${Math.random() > 0.5 ? '#FFD700' : '#FF00FF'};
+    pointer-events:none;
+    z-index:9999;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 8px currentColor;
+    animation:sparkFade 0.6s ease forwards;
+  `;
+  document.body.appendChild(spark);
+  spark.addEventListener('animationend', () => spark.remove());
+});
+
+const sparkStyle = document.createElement('style');
+sparkStyle.textContent = `
+  @keyframes sparkFade {
+    0% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(calc(-50% + ${(Math.random()-0.5)*40}px), calc(-50% - 30px)) scale(0); }
+  }
+`;
+document.head.appendChild(sparkStyle);
+
+// =============================================
+//  PARALLAX
+// =============================================
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const hero = document.querySelector('.hero-title');
+  if (hero) hero.style.transform = `translateY(${y * 0.15}px)`;
+  const eyebrow = document.querySelector('.hero-eyebrow');
+  if (eyebrow) eyebrow.style.transform = `translateY(${y * 0.25}px)`;
+});
+
+// =============================================
+//  NAV SCROLL GLOW
+// =============================================
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (nav) {
+    const glow = Math.min(window.scrollY / 200, 1);
+    nav.style.borderBottomColor = `rgba(255,215,0,${glow * 0.2})`;
+  }
+});
+
+// =============================================
+//  EXTRA HEAVY — simulate many simultaneous animations
+// =============================================
+const EXTRA_TIMERS = [];
+for (let i = 0; i < 20; i++) {
+  EXTRA_TIMERS.push(setInterval(() => {
+    // Each timer does pointless trig to keep CPU busy
+    let acc = 0;
+    for (let j = 0; j < 200; j++) acc += Math.sin(j * performance.now() * 0.000001);
+    return acc; // discard
+  }, 16 + i * 3));
+}
+
+// Additional simultaneous RAF loop for extra frame competition
+(function extraRaf(t) {
+  let acc2 = 0;
+  for (let k = 0; k < 300; k++) acc2 += Math.cos(k * t * 0.000001);
+  requestAnimationFrame(extraRaf);
+})();
+
+</script>
+</body>
+</html>
